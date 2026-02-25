@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>✨ 星尘 · 个人空间</title>
+  <style>
+    :root {
+      --primary: #6366f1; /* 柔和紫 */
+      --dark: #1e293b;
+      --light: #f8fafc;
+      --gray: #64748b;
+      --shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+      --transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+    }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(135deg, #f0f4ff 0%, #e6e9ff 100%);
+      color: var(--dark);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    
+    /* 悬浮粒子背景 */
+    #particles {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      z-index: -1; pointer-events: none;
+    }
+    
+    /* 导航栏 */
+    nav {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.5rem 5%;
+      position: sticky; top: 0; z-index: 100;
+      backdrop-filter: blur(10px); background: rgba(255,255,255,0.85);
+      box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+      transition: var(--transition);
+    }
+    nav.scrolled { box-shadow: var(--shadow); background: rgba(255,255,255,0.95); }
+    .logo { font-size: 1.8rem; font-weight: 800; background: linear-gradient(45deg, var(--primary), #8b5cf6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .nav-links { display: flex; gap: 2.5rem; }
+    .nav-links a { text-decoration: none; color: var(--dark); font-weight: 500; position: relative; padding: 0.5rem 0; }
+    .nav-links a:after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: var(--primary); transition: var(--transition); }
+    .nav-links a:hover:after { width: 100%; }
+    
+    /* 英雄区 */
+    .hero {
+      min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+      align-items: center; text-align: center; padding: 2rem 5%;
+      background: radial-gradient(circle at 30% 30%, rgba(99,102,241,0.08) 0%, transparent 40%);
+    }
+    .hero h1 {
+      font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 800; margin-bottom: 1.5rem;
+      background: linear-gradient(45deg, var(--dark), #475569); -webkit-background-clip: text; background-clip: text; color: transparent;
+      line-height: 1.2;
+    }
+    .hero p {
+      font-size: 1.25rem; color: var(--gray); max-width: 650px; margin-bottom: 2.5rem;
+    }
+    .btn {
+      display: inline-block; padding: 0.9rem 2.2rem; background: var(--primary);
+      color: white; border-radius: 50px; text-decoration: none; font-weight: 600;
+      box-shadow: 0 4px 15px rgba(99,102,241,0.3); transition: var(--transition);
+      border: 2px solid var(--primary);
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(99,102,241,0.4); }
+    .btn-outline { background: transparent; color: var(--primary); margin-left: 1rem; }
+    .btn-outline:hover { background: rgba(99,102,241,0.08); }
+    
+    /* 作品区 */
+    .projects {
+      padding: 5rem 5%; max-width: 1200px; margin: 0 auto;
+    }
+    .section-title { text-align: center; font-size: 2.2rem; margin-bottom: 3.5rem; position: relative; }
+    .section-title:after {
+      content: ''; position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%);
+      width: 60px; height: 4px; background: var(--primary); border-radius: 2px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-top: 2rem; }
+    .card {
+      background: white; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow);
+      transition: var(--transition); cursor: pointer;
+    }
+    .card:hover { transform: translateY(-10px); box-shadow: 0 15px 35px -5px rgba(0,0,0,0.15); }
+    .card-img { height: 200px; background: linear-gradient(45deg, #8b5cf6, #3b82f6); }
+    .card-content { padding: 1.8rem; }
+    .card h3 { font-size: 1.5rem; margin-bottom: 0.8rem; }
+    .card p { color: var(--gray); }
+    
+    /* 页脚 */
+    footer {
+      text-align: center; padding: 2.5rem; background: var(--dark); color: rgba(255,255,255,0.7);
+      margin-top: 3rem;
+    }
+    .social { display: flex; justify-content: center; gap: 1.5rem; margin-top: 1.5rem; }
+    .social a { color: white; font-size: 1.5rem; transition: var(--transition); }
+    .social a:hover { transform: translateY(-3px); color: var(--primary); }
+    
+    /* 响应式 */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hero h1 { font-size: clamp(2rem, 8vw, 3.5rem); }
+      .btn { display: block; width: 100%; max-width: 300px; margin: 1rem auto; }
+      .btn-outline { margin-left: 0; margin-top: 0.8rem; }
+      .projects { padding: 3rem 5%; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 粒子背景（轻量JS实现） -->
+  <canvas id="particles"></canvas>
+  
+  <nav id="nav">
+    <div class="logo">Stellar</div>
+    <div class="nav-links">
+      <a href="#projects">作品</a>
+      <a href="#about">关于</a>
+      <a href="#contact">联系</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <h1>创造数字世界的诗意角落</h1>
+    <p>用代码编织视觉，用设计传递温度。这里是我的创意实验室，记录每一次灵感的闪光。</p>
+    <!-- <a href="#projects" class="btn">探索作品</a> -->
+    <!-- <a href="#contact" class="btn btn-outline">联系我</a> -->
+  </section>
+
+  <section class="projects" id="projects">
+    <h2 class="section-title">近期作品</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="card-img"></div>
+        <div class="card-content">
+          <h3>星穹音乐可视化</h3>
+          <p>基于 Web Audio API 的实时音乐波形生成器，支持自定义色彩主题与导出功能。</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-img" style="background: linear-gradient(45deg, #10b981, #0ea5e9);"></div>
+        <div class="card-content">
+          <h3>晨曦笔记系统</h3>
+          <p>极简主义 Markdown 编辑器，支持本地存储、暗黑模式与 PDF 导出，专注写作体验。</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-img" style="background: linear-gradient(45deg, #f59e0b, #ef4444);"></div>
+        <div class="card-content">
+          <h3>像素时光机</h3>
+          <p>复古像素风时间胶囊网站，用 8-bit 风格记录重要时刻，支持生成分享卡片。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer id="contact">
+    <p>✨ 感谢驻足 · 期待与你相遇</p>
+    <div class="social">
+      <a href="#" title="GitHub">깃</a>
+      <a href="#" title="微博">📬</a>
+      <a href="#" title="邮箱">✉️</a>
+    </div>
+    <p style="margin-top: 1.2rem; font-size: 0.9rem;">© 2026 星尘空间 · 纯静态 · 无追踪 · 无Cookie</p>
+  </footer>
+
+  <script>
+    // 导航栏滚动效果
+    window.addEventListener('scroll', () => {
+      document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 10);
+    });
+    
+    // 平滑滚动（锚点）
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.querySelector(anchor.getAttribute('href'));
+        if (target) {
+          window.scrollTo({
+            top: target.offsetTop - 20,
+            behavior: 'smooth'
+          });
+        }
+      });
+    });
+    
+    // 轻量粒子背景（无外部库）
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    
+    const particles = [];
+    const count = Math.min(80, Math.floor(window.innerWidth / 15));
+    
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: Math.random() * 3 + 1,
+        speedX: (Math.random() - 0.5) * 0.5,
+        speedY: (Math.random() - 0.5) * 0.5
+      });
+    }
+    
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(99, 102, 241, 0.15)';
+      
+      particles.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        
+        p.x += p.speedX;
+        p.y += p.speedY;
+        
+        if (p.x < 0 || p.x > canvas.width) p.speedX *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.speedY *= -1;
+      });
+      
+      requestAnimationFrame(animate);
+    }
+    
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+    
+    animate();
+  </script>
+</body>
+</html>
